@@ -116,7 +116,7 @@ export const UsersPage = () => {
                 <td>{u.name}</td>
                 <td>
                   <span className={`role-badge ${u.role === 'admin' ? 'role-admin' : 'role-kasir'}`}>
-                    {u.role === 'admin' ? 'Admin (Full Access)' : 'Kasir (Limited)'}
+                    {u.role === 'admin' ? 'Admin (akses penuh)' : 'Kasir (terbatas)'}
                   </span>
                 </td>
                 <td style={{ textAlign: 'right' }}>
@@ -237,7 +237,7 @@ const UserModal = ({ user, onClose, onSave, existingUsers }) => {
                   style={{ flex: 1, padding: '10px', fontWeight: 600 }}
                   onClick={() => setFormData({ ...formData, role: 'admin' })}
                 >
-                  Admin (Full)
+                  Admin (Penuh)
                 </button>
                 <button
                   type="button"

@@ -13,6 +13,8 @@ import {
   Receipt,
   Download,
 } from 'lucide-react';
+import { buildRevenueSeries } from '../utils/revenueChart';
+import { RevenueChart } from '../components/report/RevenueChart';
 import './ReportPage.css';
 
 /* ─── helpers ─── */
@@ -32,14 +34,32 @@ function addMonths(d, n) {
   return x;
 }
 
-const short = (n) => n.toLocaleString('id-ID', { maximumFractionDigits: 1 });
-
 const FILTER_OPTIONS = [
   { value: 'hari_ini', label: 'Hari Ini' },
   { value: '7hari', label: 'Mingguan (7 Hari)' },
   { value: '30hari', label: '30 Hari Terakhir' },
   { value: 'bulanan', label: 'Bulanan (1 Tahun)' },
 ];
+
+const PERIOD_LABELS = {
+  hari_ini: { period: 'Hari Ini', previous: 'kemarin', unit: 'Jam' },
+  '7hari': { period: '7 Hari Terakhir', previous: '7 hari sebelumnya', unit: 'Hari' },
+  '30hari': { period: '30 Hari Terakhir', previous: '30 hari sebelumnya', unit: 'Hari' },
+  bulanan: { period: '12 Bulan Terakhir', previous: '12 bulan sebelumnya', unit: 'Bulan' },
+};
+
+/** Perubahan dibanding periode sebelumnya. value null = periode sebelumnya kosong. */
+const Badge = ({ value, previous }) => {
+  if (value === null) return <span className="rp-badge rp-badge-neutral">Belum ada pembanding</span>;
+  if (value === 0) return <span className="rp-badge rp-badge-neutral"><Minus size={12} /> Sama dengan {previous}</span>;
+  const up = value > 0;
+  return (
+    <span className={`rp-badge ${up ? 'rp-badge-up' : 'rp-badge-down'}`}>
+      {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+      {up ? '+' : ''}{value}% dari {previous}
+    </span>
+  );
+};
 
 /* ─── component ─── */
 export const ReportPage = () => {
@@ -122,7 +142,7 @@ export const ReportPage = () => {
     const prevAvg = prevCount > 0 ? Math.round(prevRevenue / prevCount) : 0;
 
     const perc = (cur, prev) => {
-      if (prev === 0) return cur > 0 ? 100 : 0;
+      if (prev === 0) return null;
       return Math.round(((cur - prev) / prev) * 100);
     };
 
@@ -136,43 +156,7 @@ export const ReportPage = () => {
     };
   }, [currentTxs, prevTxs]);
 
-  /* ── chart data ── */
-  const chartData = useMemo(() => {
-    const data = [];
-    if (filter === 'bulanan') {
-      for (let i = 11; i >= 0; i--) {
-        const s = addMonths(
-          new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-          -i
-        );
-        const e = addMonths(s, 1);
-        const val = transactions
-          .filter((tx) => tx.timestamp >= s.getTime() && tx.timestamp < e.getTime())
-          .reduce((sum, tx) => sum + tx.total, 0);
-        data.push({
-          label: s.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }),
-          value: val,
-        });
-      }
-    } else {
-      const days =
-        filter === 'hari_ini' ? 1 : filter === '7hari' ? 7 : 30;
-      for (let i = days - 1; i >= 0; i--) {
-        const s = startOfDay(addDays(new Date(), -i));
-        const e = addDays(s, 1);
-        const val = transactions
-          .filter((tx) => tx.timestamp >= s.getTime() && tx.timestamp < e.getTime())
-          .reduce((sum, tx) => sum + tx.total, 0);
-        data.push({
-          label: s.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
-          value: val,
-        });
-      }
-    }
-    return data;
-  }, [transactions, filter]);
-
-  const maxChartVal = Math.max(...chartData.map((d) => d.value), 1000);
+  const chartData = useMemo(() => buildRevenueSeries(transactions, filter), [transactions, filter]);
 
   /* ── top 5 products ── */
   const top5 = useMemo(() => {
@@ -191,67 +175,18 @@ export const ReportPage = () => {
       .slice(0, 5);
   }, [currentTxs]);
 
-  /* ── y-axis labels ── */
-  const yAxisLabels = useMemo(() => {
-    const steps = 4;
-    const labels = [];
-    for (let i = steps; i >= 0; i--) {
-      const val = (maxChartVal / steps) * i;
-      if (val >= 1_000_000) labels.push(`${short(val / 1_000_000)}JT`);
-      else if (val >= 1_000) labels.push(`${short(val / 1_000)}RB`);
-      else labels.push(`${val.toFixed(0)}`);
-    }
-    return labels;
-  }, [maxChartVal]);
-
   /* ── label helpers ── */
   const filterLabel = FILTER_OPTIONS.find((o) => o.value === filter)?.label ?? '';
-  const periodLabel =
-    filter === 'hari_ini'
-      ? 'Hari Ini'
-      : filter === '7hari'
-      ? 'Minggu Ini'
-      : filter === '30hari'
-      ? '30 Hari Ini'
-      : 'Tahun Ini';
-  const prevPeriodLabel =
-    filter === 'hari_ini'
-      ? 'kemarin'
-      : filter === '7hari'
-      ? 'minggu lalu'
-      : filter === '30hari'
-      ? '30 hari lalu'
-      : 'tahun lalu';
-
-  /* ── badge component ── */
-  const Badge = ({ val }) => {
-    if (val === 0)
-      return (
-        <span className="rp-badge rp-badge-neutral">
-          <Minus size={12} /> Stabil
-        </span>
-      );
-    const up = val > 0;
-    return (
-      <span className={`rp-badge ${up ? 'rp-badge-up' : 'rp-badge-down'}`}>
-        {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-        {up ? '+' : ''}{val}% dari {prevPeriodLabel}
-      </span>
-    );
-  };
-
-  /* ── tooltip formatter ── */
-  const fmt = (v) => {
-    return formatRupiah(v);
-  };
-
-  const rankColors = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
+  const { period: periodLabel, previous: prevPeriodLabel, unit } = PERIOD_LABELS[filter];
 
   return (
     <div className="rp-container">
       {/* ── Header ── */}
       <div className="rp-header">
-        <h2 className="rp-title">Laporan Penjualan</h2>
+        <div>
+          <h2 className="rp-title">Laporan Penjualan</h2>
+          <p className="rp-subtitle">{periodLabel}</p>
+        </div>
         <button className="btn btn-secondary rp-export-btn" disabled={exportTxs.length === 0} onClick={handleExport}>
           <Download size={16} /> Ekspor CSV
         </button>
@@ -290,9 +225,9 @@ export const ReportPage = () => {
             <BarChart2 size={22} />
           </div>
           <div className="rp-card-body">
-            <p className="rp-card-label">Pendapatan {periodLabel}</p>
+            <p className="rp-card-label">Pendapatan</p>
             <p className="rp-card-value">{formatRupiah(revenue)}</p>
-            <Badge val={revPerc} />
+            <Badge value={revPerc} previous={prevPeriodLabel} />
           </div>
         </div>
 
@@ -302,9 +237,9 @@ export const ReportPage = () => {
             <Receipt size={22} />
           </div>
           <div className="rp-card-body">
-            <p className="rp-card-label">Total Transaksi {periodLabel}</p>
+            <p className="rp-card-label">Jumlah Transaksi</p>
             <p className="rp-card-value">{txCount} Transaksi</p>
-            <Badge val={countPerc} />
+            <Badge value={countPerc} previous={prevPeriodLabel} />
           </div>
         </div>
 
@@ -316,7 +251,7 @@ export const ReportPage = () => {
           <div className="rp-card-body">
             <p className="rp-card-label">Rata-rata Transaksi</p>
             <p className="rp-card-value">{formatRupiah(avgTx)}</p>
-            <Badge val={avgPerc} />
+            <Badge value={avgPerc} previous={prevPeriodLabel} />
           </div>
         </div>
       </div>
@@ -325,64 +260,25 @@ export const ReportPage = () => {
       <div className="rp-bottom">
         {/* Chart */}
         <div className="rp-chart-card">
-          <h3 className="rp-section-title">Grafik Tren Pendapatan</h3>
-          <div className="rp-chart-area">
-            {/* Y-axis */}
-            <div className="rp-y-axis">
-              {yAxisLabels.map((l, i) => (
-                <span key={i} className="rp-y-label">{l}</span>
-              ))}
-            </div>
-            {/* Bars */}
-            <div className="rp-bars-wrapper">
-              <div className="rp-grid-lines">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="rp-grid-line" />
-                ))}
-              </div>
-              <div className="rp-bars">
-                {chartData.map((d, i) => (
-                  <div key={i} className="rp-bar-group">
-                    <div className="rp-bar-track">
-                      <div
-                        className="rp-bar"
-                        style={{ height: `${(d.value / maxChartVal) * 100}%` }}
-                      >
-                        {d.value > 0 && (
-                          <span className="rp-bar-tip">{fmt(d.value)}</span>
-                        )}
-                      </div>
-                    </div>
-                    <span className="rp-bar-label">{d.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <h3 className="rp-section-title">Pendapatan per {unit}</h3>
+          <RevenueChart key={filter} data={chartData} unit={unit} />
         </div>
 
         {/* Top 5 */}
         <div className="rp-top5-card">
-          <h3 className="rp-section-title">Top 5 Produk Terlaris</h3>
+          <h3 className="rp-section-title">5 Produk Terlaris</h3>
           {top5.length === 0 ? (
             <p className="rp-empty">Belum ada data transaksi pada periode ini.</p>
           ) : (
             <ol className="rp-top5-list">
               {top5.map((item, i) => (
                 <li key={i} className="rp-top5-item">
-                  <span
-                    className="rp-rank"
-                    style={{ background: rankColors[i] }}
-                  >
-                    {i + 1}
-                  </span>
+                  <span className="rp-rank">{i + 1}</span>
                   <div className="rp-top5-info">
                     <span className="rp-top5-name">{item.name}</span>
-                    <span className="rp-top5-qty">{item.qty} pcs</span>
+                    <span className="rp-top5-qty">{formatRupiah(item.total)}</span>
                   </div>
-                  <span className="rp-top5-total">
-                    {formatRupiah(item.total)}
-                  </span>
+                  <span className="rp-top5-total">{item.qty} pcs</span>
                 </li>
               ))}
             </ol>

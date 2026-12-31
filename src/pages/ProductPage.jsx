@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useApp } from '../stores/AppContext';
 import { formatRupiah } from '../utils/format';
 import { getProductError, normalizeProduct } from '../utils/records';
-import { Search, Plus, Edit2, Trash2, X, AlertTriangle } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, X, AlertTriangle, ChevronDown } from 'lucide-react';
 import { useEscape } from '../utils/useEscape';
 import './ProductPage.css';
+
+const PriceRange = ({ variants }) => {
+  const prices = variants.map(v => v.price);
+  const [lowest, highest] = [Math.min(...prices), Math.max(...prices)];
+  return lowest === highest ? formatRupiah(lowest) : <>{formatRupiah(lowest)} – {formatRupiah(highest)}</>;
+};
 
 export const ProductPage = () => {
   const { products, categories, saveProduct, deleteProduct } = useApp();
@@ -14,6 +20,7 @@ export const ProductPage = () => {
   const [editingProduct, setEditingProduct] = useState(null);
   
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+  const [expandedId, setExpandedId] = useState(null);
   const [showDeleteSuccess, setShowDeleteSuccess] = useState(false);
 
   useEscape(showDeleteConfirm ? () => setShowDeleteConfirm(null) : null);
@@ -74,15 +81,17 @@ export const ProductPage = () => {
           </thead>
           <tbody>
             {filteredProducts.map(p => (
-              <tr key={p.id}>
+              <Fragment key={p.id}>
+              <tr>
                 <td style={{ fontWeight: 500 }}>{p.name}</td>
                 <td><span className="category-badge">{p.category || '-'}</span></td>
                 <td>
                   {p.type === 'single' ? formatRupiah(p.price) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      {p.variants.map((v, i) => (
-                        <div key={i} style={{ fontSize: '0.85rem' }}>• {v.name}: {formatRupiah(v.price)}</div>
-                      ))}
+                    <div className="price-cell">
+                      <PriceRange variants={p.variants} />
+                      <button className={`variant-toggle ${expandedId === p.id ? 'open' : ''}`} aria-expanded={expandedId === p.id} onClick={() => setExpandedId(expandedId === p.id ? null : p.id)}>
+                        {p.variants.length} varian <ChevronDown size={16} />
+                      </button>
                     </div>
                   )}
                 </td>
@@ -98,6 +107,18 @@ export const ProductPage = () => {
                   </div>
                 </td>
               </tr>
+              {p.type === 'multi' && expandedId === p.id && (
+                <tr className="variant-row">
+                  <td colSpan="4">
+                    <ul className="variant-list">
+                      {p.variants.map((v, i) => (
+                        <li key={i}><span>{v.name}</span><strong>{formatRupiah(v.price)}</strong></li>
+                      ))}
+                    </ul>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))}
             {filteredProducts.length === 0 && (
               <tr>

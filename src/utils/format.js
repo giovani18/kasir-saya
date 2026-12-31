@@ -1,6 +1,6 @@
 export const formatRupiah = (val) => {
   const number = Number(val) || 0;
-  return 'Rp ' + number.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return 'Rp\u00A0' + number.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 };
 
 export const formatDate = (timestamp) => {

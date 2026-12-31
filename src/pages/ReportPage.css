@@ -97,11 +97,8 @@
 /* ── Summary Cards ── */
 .rp-cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-lg);
-}
-@media (max-width: 900px) {
-  .rp-cards { grid-template-columns: 1fr; }
 }
 .rp-card {
   background: var(--color-bg-card);
@@ -154,6 +151,7 @@
 
 /* badges */
 .rp-badge {
+  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -163,8 +161,8 @@
   border-radius: 999px;
   margin-top: 4px;
 }
-.rp-badge-up      { background: #dcfce7; color: #16a34a; }
-.rp-badge-down    { background: #fee2e2; color: #dc2626; }
+.rp-badge-up      { background: #dcfce7; color: #166534; }
+.rp-badge-down    { background: #fee2e2; color: #b91c1c; }
 .rp-badge-neutral { background: #f1f5f9; color: #64748b; }
 
 /* ── Bottom row ── */
@@ -198,111 +196,6 @@
   margin: 0;
 }
 
-/* ── Chart ── */
-.rp-chart-area {
-  display: flex;
-  flex: 1;
-  gap: 8px;
-  min-height: 260px;
-}
-
-.rp-y-axis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-bottom: 48px; /* align with vertical labels */
-  min-width: 40px;
-}
-.rp-y-label {
-  font-size: 0.72rem;
-  color: var(--color-text-secondary);
-  text-align: right;
-  line-height: 1;
-}
-.rp-bars-wrapper {
-  flex: 1;
-  position: relative;
-  padding-bottom: 48px; /* extra space for vertical labels */
-}
-.rp-grid-lines {
-  position: absolute;
-  inset: 0 0 48px 0; /* aligned with padding-bottom */
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.rp-grid-line {
-  width: 100%;
-  height: 1px;
-  background: var(--color-border);
-  opacity: 0.6;
-}
-.rp-bars {
-  position: absolute;
-  inset: 0 0 48px 0; /* aligned with padding-bottom */
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  padding: 0 4px;
-}
-.rp-bar-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-  position: relative;
-}
-.rp-bar-track {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.rp-bar {
-  width: 80%;
-  max-width: 44px;
-  background: linear-gradient(180deg, #4ade80, #22c55e);
-  border-radius: 4px 4px 0 0;
-  min-height: 2px;
-  transition: height 0.5s cubic-bezier(.22,1,.36,1);
-  position: relative;
-  cursor: pointer;
-}
-.rp-bar:hover {
-  background: linear-gradient(180deg, #86efac, #16a34a);
-  filter: brightness(1.05);
-}
-.rp-bar-tip {
-  position: absolute;
-  top: -28px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #1e293b;
-  color: #fff;
-  font-size: 0.7rem;
-  padding: 3px 6px;
-  border-radius: 4px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
-}
-.rp-bar:hover .rp-bar-tip {
-  opacity: 1;
-}
-.rp-bar-label {
-  position: absolute;
-  bottom: -32px; /* adjusted for vertical label */
-  font-size: 0.72rem;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  transform: rotate(-90deg);
-  transform-origin: center;
-}
-
 /* ── Top 5 ── */
 .rp-top5-list {
   list-style: none;
@@ -326,7 +219,8 @@
   justify-content: center;
   font-size: 0.78rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-primary-dark);
+  background: var(--color-primary-bg);
   flex-shrink: 0;
 }
 .rp-top5-info {
@@ -340,9 +234,6 @@
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .rp-top5-qty {
   font-size: 0.78rem;
@@ -365,3 +256,16 @@
 
 .rp-export-btn { margin-left: auto; margin-right: var(--space-sm); }
 .rp-export-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.rp-subtitle { color: var(--color-text-secondary); font-size: 0.9rem; }
+.rp-filter-btn { min-height: 44px; }
+@media (max-width: 1200px) and (min-width: 901px) {
+  .rp-card { padding: var(--space-md); }
+  .rp-card-value { font-size: 1.25rem; }
+}
+@media (max-width: 900px) {
+  .rp-cards { gap: var(--space-md); }
+  .rp-card { padding: var(--space-md); }
+  .rp-card-icon { display: none; }
+  .rp-card-value { font-size: 1.15rem; }
+  .rp-badge { border-radius: var(--radius-sm); }
+}

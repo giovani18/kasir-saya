@@ -108,7 +108,10 @@ it('batal edit varian tidak mengubah harga', async () => {
   await editProduct('Minyak Goreng Sinco');
   fireEvent.change(screen.getByDisplayValue('15000'), { target: { value: '1' } });
   fireEvent.click(screen.getByText('Batal'));
-  expect(screen.getByText(/1L Eceran: Rp 15\.000/)).toBeTruthy();
+  const row = screen.getByText('Minyak Goreng Sinco').closest('tr');
+  expect(within(row).getByText(/Rp 15\.000 – Rp 170\.000/)).toBeTruthy();
+  fireEvent.click(within(row).getByText('3 varian'));
+  expect(within(screen.getByText('1L Eceran').closest('li')).getByText('Rp 15.000')).toBeTruthy();
 });
 
 it('produk satu varian bisa diubah menjadi banyak varian', async () => {
@@ -119,14 +122,15 @@ it('produk satu varian bisa diubah menjadi banyak varian', async () => {
   fireEvent.change(screen.getByPlaceholderText(/1 Dus/), { target: { value: 'Karung' } });
   fireEvent.change(screen.getByPlaceholderText('0'), { target: { value: '90000' } });
   fireEvent.click(screen.getByText('Simpan Produk'));
-  expect(await screen.findByText(/Karung: Rp 90\.000/)).toBeTruthy();
+  fireEvent.click(await screen.findByText('1 varian'));
+  expect(within(screen.getByText('Karung').closest('li')).getByText('Rp 90.000')).toBeTruthy();
 });
 
 it('admin terakhir tidak bisa diturunkan menjadi kasir', async () => {
   render(<App />);
   await login('admin', 'admin123');
   nav('Pengguna');
-  const row = (await screen.findByText('Admin (Full Access)')).closest('tr');
+  const row = (await screen.findByText('Admin (akses penuh)')).closest('tr');
   fireEvent.click(within(row).getByTitle('Edit Pengguna'));
   fireEvent.click(screen.getByText('Kasir (Terbatas)'));
   fireEvent.click(screen.getByText('Simpan'));

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useApp } from '../stores/AppContext';
 import { Store, ShoppingCart, TrendingUp, Package, Users, Receipt, Clock } from 'lucide-react';
-import { formatRupiah, formatShortDate } from '../utils/format';
+import { formatRupiah, formatDate } from '../utils/format';
 import './DashboardPage.css';
 
 export const DashboardPage = () => {
@@ -83,7 +83,7 @@ export const DashboardPage = () => {
                   <div key={tx.id} className="tx-item">
                     <div className="tx-info">
                       <strong>{tx.id}</strong>
-                      <span className="tx-time">{formatShortDate(tx.timestamp)}</span>
+                      <span className="tx-time">{formatDate(tx.timestamp)}{tx.customerName && ` · ${tx.customerName}`}</span>
                     </div>
                     <div className="tx-details">
                       <span>{tx.items.length} macam</span>

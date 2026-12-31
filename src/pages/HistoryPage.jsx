@@ -64,7 +64,7 @@ export const HistoryPage = () => {
                 <td style={{ fontFamily: 'var(--font-mono)', fontSize: '0.9rem' }}>{tx.id}</td>
                 <td>{formatDate(tx.timestamp)}</td>
                 <td style={{ fontWeight: 500 }}>{tx.customerName || '-'}</td>
-                <td>{tx.items.length} macam</td>
+                <td style={{ whiteSpace: 'nowrap' }}>{tx.items.length} macam</td>
                 <td style={{ fontWeight: 600, color: 'var(--color-primary)' }}>
                   <span className={tx.voided ? 'voided-total' : undefined}>{formatRupiah(tx.total)}</span>
                   {tx.voided && <span className="voided-badge">Dibatalkan</span>}

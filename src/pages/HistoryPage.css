@@ -10,6 +10,10 @@
 .voided-total { color: var(--color-text-muted); text-decoration: line-through; }
 .voided-badge { display: block; width: fit-content; margin-top: 4px; padding: 2px 8px; border-radius: var(--radius-pill); background: #fee2e2; color: #b91c1c; font-size: 0.75rem; }
 
+@media (max-width: 1100px) {
+  .history-page-container .data-table th, .history-page-container .data-table td { padding: 12px var(--space-sm); }
+}
+
 /* Tablet tegak: ringkas tabel agar tombol Lihat tidak terpotong */
 @media (max-width: 900px) {
   .history-filters .search-bar { flex-basis: 100%; }
