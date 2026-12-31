@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { 
   seedDatabase, 
   getAllProducts, 
@@ -22,6 +22,7 @@ export const AppProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [cart, setCart] = useState([]);
+  const checkoutInProgress = useRef(false);
   const [activeTab, setActiveTab] = useState('cashier');
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [toast, setToast] = useState(null);
@@ -35,6 +36,8 @@ export const AppProvider = ({ children }) => {
     const init = async () => {
       try {
         await seedDatabase();
+        // Minta browser tidak menghapus data kasir saat penyimpanan perangkat menipis
+        navigator.storage?.persist?.().catch(() => {});
         const session = await checkBackendSession();
         if (session) {
           setCurrentUser(session);
@@ -62,6 +65,7 @@ export const AppProvider = ({ children }) => {
     } else {
       setProducts([]);
       setTransactions([]);
+      setCart([]);
     }
   }, [currentUser]);
 
@@ -86,7 +90,7 @@ export const AppProvider = ({ children }) => {
       showToast(productData.id ? 'Produk berhasil diperbarui' : 'Produk berhasil ditambahkan');
     } catch (e) {
       console.error(e);
-      showToast('Gagal menyimpan produk', 'error');
+      showToast(e.message || 'Gagal menyimpan produk', 'error');
     }
   };
 
@@ -155,6 +159,8 @@ export const AppProvider = ({ children }) => {
   const totalCart = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
 
   const checkout = async (paymentAmount, customerName = '') => {
+    // Cegah transaksi ganda bila tombol Bayar terpicu dua kali
+    if (checkoutInProgress.current || cart.length === 0) return null;
     if (paymentAmount < totalCart) { showToast('Uang pembayaran kurang', 'error'); return null; }
     const transaction = {
       id: generateTransactionId(),
@@ -164,9 +170,10 @@ export const AppProvider = ({ children }) => {
       payment: paymentAmount,
       change: paymentAmount - totalCart,
       customerName: customerName.trim(),
-      cashier_username: currentUser?.username || 'kasir',
-      cashier_name: currentUser?.name || 'Kasir'
+      cashierUsername: currentUser?.username || 'kasir',
+      cashierName: currentUser?.name || 'Kasir'
     };
+    checkoutInProgress.current = true;
     try {
       const savedTx = await dbSaveTransaction(transaction);
       setCart([]);
@@ -177,6 +184,8 @@ export const AppProvider = ({ children }) => {
       console.error(err);
       showToast('Gagal menyimpan transaksi', 'error');
       return null;
+    } finally {
+      checkoutInProgress.current = false;
     }
   };
 

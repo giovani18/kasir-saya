@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../../stores/AppContext';
-import { ShoppingCart, Package, History, BarChart3, Store, ChevronLeft, ChevronRight, LayoutDashboard, Users, LogOut, User } from 'lucide-react';
+import { ShoppingCart, Package, History, BarChart3, Store, ChevronLeft, ChevronRight, LayoutDashboard, Users, LogOut, User, DatabaseBackup } from 'lucide-react';
 import { logout } from '../../utils/auth';
 
 export const Sidebar = () => {
@@ -20,6 +20,7 @@ export const Sidebar = () => {
     { id: 'history', label: 'Riwayat', icon: History },
     ...(isAdmin ? [{ id: 'report', label: 'Laporan', icon: BarChart3 }] : []),
     ...(isAdmin ? [{ id: 'users', label: 'Pengguna', icon: Users }] : []),
+    ...(isAdmin ? [{ id: 'backup', label: 'Cadangan', icon: DatabaseBackup }] : []),
   ];
   return (
     <aside className={`sidebar ${sidebarExpanded ? 'expanded' : 'collapsed'}`}>

@@ -1,4 +1,5 @@
 import { openDB } from 'idb';
+import { getProductError, normalizeProduct, normalizeTransaction } from './records';
 
 const DB_NAME = 'kios_bu_sribekti_db';
 const DB_VERSION = 2;
@@ -75,10 +76,13 @@ export const seedDatabase = async () => {
 // --- Product Operations ---
 export const getAllProducts = async () => {
   const db = await initDB();
-  return db.getAll('products');
+  return (await db.getAll('products')).map(normalizeProduct);
 };
 
-export const saveProduct = async (product) => {
+export const saveProduct = async (productData) => {
+  const product = normalizeProduct(productData);
+  const error = getProductError(product);
+  if (error) throw new Error(error);
   const db = await initDB();
   if (product.id) {
     return db.put('products', product);
@@ -96,7 +100,7 @@ export const deleteProduct = async (id) => {
 // --- Transaction Operations ---
 export const getAllTransactions = async () => {
   const db = await initDB();
-  return db.getAll('transactions');
+  return (await db.getAll('transactions')).map(normalizeTransaction);
 };
 
 export const saveTransaction = async (transaction) => {
@@ -108,14 +112,13 @@ export const saveTransaction = async (transaction) => {
 // --- User Operations ---
 export const getAllUsers = async () => {
   const db = await initDB();
-  const users = await db.getAll('users');
-  if (!users || users.length === 0) {
-    return [
-      { username: 'admin', password: 'admin123', role: 'admin', name: 'Administrator' },
-      { username: 'kasir', password: 'kasir123', role: 'kasir', name: 'Kasir Utama' }
-    ];
-  }
-  return users;
+  return db.getAll('users');
+};
+
+// Menolak (ConstraintError) bila username sudah ada, sehingga akun lama tidak tertimpa.
+export const createUser = async (user) => {
+  const db = await initDB();
+  return db.add('users', { ...user, username: user.username.toLowerCase().trim() });
 };
 
 export const saveUser = async (user) => {
@@ -130,15 +133,5 @@ export const deleteUser = async (username) => {
 
 export const getUserByUsername = async (username) => {
   const db = await initDB();
-  const user = await db.get('users', username.toLowerCase().trim());
-  if (user) return user;
-  
-  // Fallback defaults
-  if (username.toLowerCase().trim() === 'admin') {
-    return { username: 'admin', password: 'admin123', role: 'admin', name: 'Administrator' };
-  }
-  if (username.toLowerCase().trim() === 'kasir') {
-    return { username: 'kasir', password: 'kasir123', role: 'kasir', name: 'Kasir Utama' };
-  }
-  return null;
+  return (await db.get('users', username.toLowerCase().trim())) || null;
 };

@@ -9,6 +9,8 @@ import { ReportPage } from './pages/ReportPage';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { UsersPage } from './pages/UsersPage';
+import { BackupPage } from './pages/BackupPage';
+import { ErrorBoundary } from './components/shared/ErrorBoundary';
 import { Store } from 'lucide-react';
 import './App.css';
 
@@ -40,7 +42,7 @@ const AppContent = () => {
 
   const renderPage = () => {
     const isAdmin = currentUser?.role === 'admin';
-    const adminPages = ['dashboard', 'product', 'report', 'users'];
+    const adminPages = ['dashboard', 'product', 'report', 'users', 'backup'];
     const targetTab = (!isAdmin && adminPages.includes(activeTab)) ? 'cashier' : activeTab;
 
     switch (targetTab) {
@@ -49,6 +51,7 @@ const AppContent = () => {
       case 'history': return <HistoryPage />;
       case 'report': return <ReportPage />;
       case 'users': return <UsersPage />;
+      case 'backup': return <BackupPage />;
       default: return <CashierPage />;
     }
   };
@@ -56,7 +59,7 @@ const AppContent = () => {
   return (
     <div className="app-container">
       <Sidebar />
-      <main className="page-container">{renderPage()}</main>
+      <main className="page-container"><ErrorBoundary key={activeTab}>{renderPage()}</ErrorBoundary></main>
       <Toast />
     </div>
   );
@@ -64,9 +67,11 @@ const AppContent = () => {
 
 function App() {
   return (
-    <AppProvider>
-      <AppContent />
-    </AppProvider>
+    <ErrorBoundary>
+      <AppProvider>
+        <AppContent />
+      </AppProvider>
+    </ErrorBoundary>
   );
 }
 

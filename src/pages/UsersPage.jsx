@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../stores/AppContext';
 import { Search, Plus, Edit2, Trash2, X, AlertTriangle, UserCheck, Shield } from 'lucide-react';
-import { getAllUsers, saveUser, deleteUser } from '../utils/db';
+import { getAllUsers, createUser, saveUser, deleteUser } from '../utils/db';
 import './UsersPage.css';
 
 export const UsersPage = () => {
@@ -39,15 +39,13 @@ export const UsersPage = () => {
 
   const handleSaveUser = async (userData) => {
     try {
-      await saveUser({
-        ...userData,
-        username: userData.username.toLowerCase().trim()
-      });
+      if (editingUser) await saveUser(userData);
+      else await createUser(userData);
       await fetchUsers();
       showToast(editingUser ? 'Pengguna berhasil diperbarui' : 'Pengguna berhasil ditambahkan');
     } catch (e) {
       console.error(e);
-      showToast('Gagal menyimpan pengguna', 'error');
+      showToast(e.name === 'ConstraintError' ? 'Username sudah digunakan' : 'Gagal menyimpan pengguna', 'error');
     }
   };
 
@@ -140,7 +138,7 @@ export const UsersPage = () => {
         </table>
       </div>
 
-      {showModal && <UserModal user={editingUser} onClose={() => setShowModal(false)} onSave={handleSaveUser} existingUsers={users.map(u => u.username)} />}
+      {showModal && <UserModal user={editingUser} onClose={() => setShowModal(false)} onSave={handleSaveUser} existingUsers={users} />}
       
       {showDeleteConfirm && (
         <div className="modal-backdrop">
@@ -175,8 +173,18 @@ const UserModal = ({ user, onClose, onSave, existingUsers }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!user && existingUsers.includes(formData.username)) {
+    const username = formData.username.toLowerCase().trim();
+    if (!username) {
+      setError('Username wajib diisi');
+      return;
+    }
+    if (!user && existingUsers.some(u => u.username === username)) {
       setError('Username sudah digunakan');
+      return;
+    }
+    const otherAdmins = existingUsers.filter(u => u.role === 'admin' && u.username !== username);
+    if (user?.role === 'admin' && formData.role !== 'admin' && otherAdmins.length === 0) {
+      setError('Harus ada minimal satu admin. Tambahkan admin lain terlebih dahulu.');
       return;
     }
     if (formData.password.length < 3) {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../stores/AppContext';
 import { formatRupiah } from '../utils/format';
+import { getProductError, normalizeProduct } from '../utils/records';
 import { Search, Plus, Edit2, Trash2, X, AlertTriangle } from 'lucide-react';
 import './ProductPage.css';
 
@@ -142,15 +143,19 @@ export const ProductPage = () => {
 };
 
 const ProductModal = ({ product, onClose, onSave }) => {
-  const [formData, setFormData] = useState(product ? { ...product } : { name: '', category: '', type: 'single', price: '', variants: [{ name: '', price: '' }] });
+  const [formData, setFormData] = useState({
+    name: '', category: '', type: 'single', ...product,
+    price: product?.price ?? '',
+    variants: product?.variants?.length ? product.variants : [{ name: '', price: '' }],
+  });
+  const [error, setError] = useState('');
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleVariantChange = (index, field, value) => {
-    const updated = [...formData.variants];
-    updated[index][field] = value;
+    const updated = formData.variants.map((v, i) => i === index ? { ...v, [field]: value } : v);
     setFormData({ ...formData, variants: updated });
   };
 
@@ -165,6 +170,11 @@ const ProductModal = ({ product, onClose, onSave }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const invalid = getProductError(normalizeProduct(formData));
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
     onSave(formData);
     onClose();
   };
@@ -178,6 +188,7 @@ const ProductModal = ({ product, onClose, onSave }) => {
         </div>
         <form onSubmit={handleSubmit}>
           <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
+            {error && <div role="alert" style={{ color: 'var(--color-danger)', fontSize: '0.9rem', padding: '8px', backgroundColor: '#fee2e2', borderRadius: '4px' }}>{error}</div>}
             <div>
               <label className="form-label">Nama Produk</label>
               <input type="text" name="name" className="form-input" value={formData.name} onChange={handleChange} placeholder="Masukkan nama produk..." required />
@@ -213,7 +224,7 @@ const ProductModal = ({ product, onClose, onSave }) => {
                 <label className="form-label">Harga (Rp)</label>
                 <div style={{ position: 'relative' }}>
                   <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', fontSize: '1rem', color: 'var(--color-text-secondary)', fontWeight: 500 }}>Rp</span>
-                  <input type="number" name="price" className="form-input" value={formData.price} onChange={handleChange} placeholder="Contoh: 15000" style={{ paddingLeft: '36px' }} required />
+                  <input type="number" min="1" step="1" name="price" className="form-input" value={formData.price} onChange={handleChange} placeholder="Contoh: 15000" style={{ paddingLeft: '36px' }} required />
                 </div>
               </div>
             ) : (
@@ -248,6 +259,8 @@ const ProductModal = ({ product, onClose, onSave }) => {
                         <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.9rem', color: 'var(--color-text-secondary)', fontWeight: 500 }}>Rp</span>
                         <input
                           type="number"
+                          min="1"
+                          step="1"
                           placeholder="0"
                           className="form-input"
                           value={v.price}
