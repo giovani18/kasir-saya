@@ -76,6 +76,32 @@ it('Esc menutup modal dan dashboard menampilkan produk terlaris', async () => {
   expect(screen.getByText('1 pcs')).toBeTruthy();
 });
 
+it('admin membatalkan transaksi: pendapatan berkurang, kasir tidak bisa membatalkan', async () => {
+  render(<App />);
+  await login('kasir', 'kasir123');
+  fireEvent.click(await screen.findByText('Indomie Goreng'));
+  fireEvent.click(screen.getByText(/Bayar Sekarang/));
+  fireEvent.click(screen.getByText('Uang Pas'));
+  fireEvent.click(screen.getByText('Bayar'));
+  await screen.findByText('Detail Transaksi');
+  nav('Riwayat');
+  fireEvent.click(await screen.findByText('Lihat'));
+  expect(screen.queryByText('Batalkan Transaksi')).toBeNull();
+  fireEvent.click(screen.getByTitle('Keluar'));
+
+  await login('admin', 'admin123');
+  await screen.findByText('1 Transaksi');
+  nav('Riwayat');
+  fireEvent.click(await screen.findByText('Lihat'));
+  fireEvent.click(screen.getByText('Batalkan Transaksi'));
+  expect(screen.getByText('Ya, Batalkan').disabled).toBe(true);
+  fireEvent.change(screen.getByLabelText('Alasan pembatalan'), { target: { value: 'salah barang' } });
+  fireEvent.click(screen.getByText('Ya, Batalkan'));
+  expect(await screen.findByText('Dibatalkan')).toBeTruthy();
+  nav('Dashboard');
+  expect(screen.getByText('0 Transaksi')).toBeTruthy();
+});
+
 it('batal edit varian tidak mengubah harga', async () => {
   render(<App />);
   await login('admin', 'admin123');

@@ -5,7 +5,7 @@ import { formatRupiah, formatShortDate } from '../utils/format';
 import './DashboardPage.css';
 
 export const DashboardPage = () => {
-  const { products, transactions, currentUser } = useApp();
+  const { products, salesTransactions: transactions, currentUser } = useApp();
 
   const { todayRevenue, todayTxCount, topProducts, recentTxs } = useMemo(() => {
     const today = new Date();

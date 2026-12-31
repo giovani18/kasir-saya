@@ -1,11 +1,11 @@
 import React, { useRef } from 'react';
-import { X, Printer, Download } from 'lucide-react';
+import { X, Printer, Download, Ban } from 'lucide-react';
 import { formatRupiah, formatDate } from '../../utils/format';
 import { useEscape } from '../../utils/useEscape';
 import { printReceipt } from '../../utils/print';
 import html2canvas from 'html2canvas';
 
-export const DetailTransactionModal = ({ transaction, onClose }) => {
+export const DetailTransactionModal = ({ transaction, onClose, onVoid }) => {
   const receiptRef = useRef();
   useEscape(onClose);
 
@@ -64,6 +64,12 @@ export const DetailTransactionModal = ({ transaction, onClose }) => {
                   Pembeli: {transaction.customerName}
                 </div>
               )}
+              {transaction.voided && (
+                <div style={{ marginTop: '8px', color: '#b91c1c', fontFamily: 'var(--font-body)' }}>
+                  <strong>DIBATALKAN</strong>
+                  <div style={{ fontSize: '0.8rem' }}>{formatDate(transaction.voided.at)} oleh {transaction.voided.by}: {transaction.voided.reason}</div>
+                </div>
+              )}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingBottom: 'var(--space-md)', borderBottom: '1px dashed #cbd5e1', marginTop: 'var(--space-md)' }}>
@@ -104,13 +110,18 @@ export const DetailTransactionModal = ({ transaction, onClose }) => {
             </div>
           </div>
         </div>
-        <div className="modal-footer" style={{ justifyContent: 'center', gap: 'var(--space-sm)' }}>
+        <div className="modal-footer" style={{ justifyContent: 'center', flexWrap: 'wrap', gap: 'var(--space-sm)' }}>
           <button className="btn btn-secondary" style={{ flex: 1 }} onClick={() => printReceipt(transaction)}>
             <Printer size={16} /> Cetak Struk
           </button>
           <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleDownloadPNG}>
             <Download size={16} /> Simpan Struk
           </button>
+          {onVoid && (
+            <button className="btn btn-danger" style={{ flexBasis: '100%' }} onClick={onVoid}>
+              <Ban size={16} /> Batalkan Transaksi
+            </button>
+          )}
         </div>
       </div>
     </div>

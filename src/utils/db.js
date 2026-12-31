@@ -103,6 +103,19 @@ export const saveTransaction = async (transaction) => {
   return transaction;
 };
 
+/** Menandai transaksi batal. Datanya tetap disimpan sebagai catatan. */
+export const voidTransaction = async (id, { reason, by }) => {
+  const cleanReason = reason.trim();
+  if (!cleanReason) throw new Error('Alasan pembatalan wajib diisi');
+  const db = await initDB();
+  const tx = db.transaction('transactions', 'readwrite');
+  const existing = await tx.store.get(id);
+  if (!existing) throw new Error('Transaksi tidak ditemukan');
+  if (existing.voided) throw new Error('Transaksi sudah dibatalkan');
+  await tx.store.put({ ...existing, voided: { at: Date.now(), by, reason: cleanReason } });
+  await tx.done;
+};
+
 // --- User Operations ---
 // Hash password dan token sesi tidak pernah dikirim ke tampilan.
 export const getAllUsers = async () => {

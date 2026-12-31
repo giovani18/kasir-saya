@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useApp } from '../stores/AppContext';
 import { formatRupiah } from '../utils/format';
+import { buildSalesCsv } from '../utils/salesReport';
+import { downloadFile, fileTimestamp } from '../utils/download';
 import {
   TrendingUp,
   TrendingDown,
@@ -9,6 +11,7 @@ import {
   BarChart2,
   ShoppingBag,
   Receipt,
+  Download,
 } from 'lucide-react';
 import './ReportPage.css';
 
@@ -40,7 +43,7 @@ const FILTER_OPTIONS = [
 
 /* ─── component ─── */
 export const ReportPage = () => {
-  const { transactions } = useApp();
+  const { salesTransactions: transactions, transactions: allTransactions, showToast } = useApp();
   const [filter, setFilter] = useState('7hari');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -98,6 +101,15 @@ export const ReportPage = () => {
       ),
     [transactions, prevStart, prevEnd]
   );
+
+  /* ── export: termasuk transaksi batal, sebagai catatan ── */
+  const exportTxs = allTransactions.filter(
+    (tx) => tx.timestamp >= currentStart.getTime() && tx.timestamp < currentEnd.getTime()
+  );
+  const handleExport = () => {
+    downloadFile(buildSalesCsv(exportTxs), 'text/csv;charset=utf-8', `laporan-${filter}-${fileTimestamp(Date.now())}.csv`);
+    showToast('Laporan diekspor');
+  };
 
   /* ── summary cards ── */
   const { revenue, txCount, avgTx, revPerc, countPerc, avgPerc } = useMemo(() => {
@@ -240,6 +252,9 @@ export const ReportPage = () => {
       {/* ── Header ── */}
       <div className="rp-header">
         <h2 className="rp-title">Laporan Penjualan</h2>
+        <button className="btn btn-secondary rp-export-btn" disabled={exportTxs.length === 0} onClick={handleExport}>
+          <Download size={16} /> Ekspor CSV
+        </button>
         <div className="rp-filter-wrapper" ref={dropdownRef}>
           <button
             className="rp-filter-btn"

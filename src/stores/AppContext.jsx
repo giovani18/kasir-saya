@@ -1,11 +1,12 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import { 
   seedDatabase, 
   getAllProducts, 
   saveProduct as dbSaveProduct, 
   deleteProduct as dbDeleteProduct, 
   getAllTransactions, 
-  saveTransaction as dbSaveTransaction 
+  saveTransaction as dbSaveTransaction,
+  voidTransaction as dbVoidTransaction
 } from '../utils/db';
 import { restoreSession } from '../utils/auth';
 import { loadCart, saveCart } from '../utils/cartStorage';
@@ -207,16 +208,33 @@ export const AppProvider = ({ children }) => {
     }
   };
 
+  const voidTransaction = async (id, reason) => {
+    if (currentUser?.role !== 'admin') { showToast('Hanya admin yang dapat membatalkan transaksi', 'error'); return false; }
+    try {
+      await dbVoidTransaction(id, { reason, by: currentUser.name });
+      await refreshTransactions();
+      showToast('Transaksi dibatalkan', 'warning');
+      return true;
+    } catch (e) {
+      console.error(e);
+      showToast(e.message || 'Gagal membatalkan transaksi', 'error');
+      return false;
+    }
+  };
+
+  // Transaksi batal tidak dihitung sebagai penjualan
+  const salesTransactions = useMemo(() => transactions.filter(tx => !tx.voided), [transactions]);
+
   const categories = ['Semua', ...new Set(products.map(p => p.category).filter(Boolean))];
 
   return (
     <AppContext.Provider value={{
-      products, categories, transactions, cart, totalCart,
+      products, categories, transactions, salesTransactions, cart, totalCart,
       activeTab, sidebarExpanded, toast, loading,
       currentUser, setCurrentUser,
       setActiveTab, setSidebarExpanded, showToast,
       saveProduct, deleteProduct, addToCart, addCustomItemToCart,
-      removeFromCart, updateCartQty, clearCart, checkout,
+      removeFromCart, updateCartQty, clearCart, checkout, voidTransaction,
       refreshProducts, refreshTransactions
     }}>
       {children}

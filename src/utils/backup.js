@@ -1,5 +1,6 @@
 import { initDB, getAllProducts, getAllTransactions } from './db';
 import { normalizeProduct, normalizeTransaction } from './records';
+import { downloadFile, fileTimestamp } from './download';
 
 const APP_ID = 'kasir-saya';
 const FORMAT_VERSION = 1;
@@ -16,16 +17,7 @@ export const createBackup = async () => ({
 
 export const downloadBackup = async () => {
   const backup = await createBackup();
-  const d = new Date(backup.exportedAt);
-  const pad = (n) => String(n).padStart(2, '0');
-  const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `cadangan-kasir-${stamp}.json`;
-  a.click();
-  // Beberapa browser tablet membaca blob setelah klik selesai diproses
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  downloadFile(JSON.stringify(backup), 'application/json', `cadangan-kasir-${fileTimestamp(backup.exportedAt)}.json`);
   localStorage.setItem(LAST_BACKUP_KEY, String(backup.exportedAt));
   return backup;
 };
@@ -40,6 +32,7 @@ const isValidProduct = (p) =>
 const isValidTransaction = (t) =>
   typeof t?.id === 'string' && t.id !== '' &&
   [t.timestamp, t.total, t.payment, t.change].every(isNumber) &&
+  (t.voided === undefined || (isNumber(t.voided?.at) && typeof t.voided.reason === 'string')) &&
   Array.isArray(t.items) &&
   t.items.every((i) => typeof i?.name === 'string' && isNumber(i.price) && isNumber(i.qty));
 

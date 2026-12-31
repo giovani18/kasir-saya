@@ -32,6 +32,7 @@ Seluruh data produk, riwayat transaksi, dan akun pengguna disimpan dan dikelola 
 - **📦 Manajemen Produk (Katalog)**:
   - Tambah, edit, dan hapus produk (single item atau multi-varian).
   - Validasi harga dan kategori.
+- **🧾 Riwayat & Laporan**: Cari transaksi berdasarkan tanggal, ID, atau pembeli; admin dapat membatalkan transaksi dengan alasan dan mengekspor laporan ke CSV.
 - **💾 Cadangan Data**: Admin dapat mengunduh dan memulihkan produk serta transaksi. Data hanya tersimpan di satu perangkat, jadi buat cadangan secara rutin.
 - **👥 Manajemen Pengguna**:
   - Admin dapat menambahkan akun kasir baru serta mengatur hak akses.

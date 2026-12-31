@@ -1,8 +1,9 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
-import { createUser, deleteProduct, deleteUser, getAllProducts, getAllTransactions, getAllUsers, initDB, saveProduct, saveTransaction, saveUser, seedDatabase } from '../src/utils/db';
+import { createUser, deleteProduct, deleteUser, getAllProducts, getAllTransactions, getAllUsers, initDB, saveProduct, saveTransaction, saveUser, seedDatabase, voidTransaction } from '../src/utils/db';
 import { changeOwnPassword, login, restoreSession } from '../src/utils/auth';
 import { createBackup, parseBackup, restoreBackup } from '../src/utils/backup';
+import { buildSalesCsv, filterTransactions } from '../src/utils/salesReport';
 import { printReceipt } from '../src/utils/print';
 
 const tx = (id, extra = {}) => ({ id, timestamp: 1, items: [{ name: 'A', price: 1000, qty: 1 }], total: 1000, payment: 1000, change: 0, ...extra });
@@ -87,6 +88,45 @@ describe('transaksi lama', () => {
   it('nama kasir format lama tetap terbaca', async () => {
     await saveTransaction(tx('T1', { cashier_username: 'kasir', cashier_name: 'Kasir Utama' }));
     expect(await getAllTransactions()).toMatchObject([{ cashierUsername: 'kasir', cashierName: 'Kasir Utama' }]);
+  });
+});
+
+describe('riwayat dan laporan', () => {
+  const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
+
+  it('filter tanggal mencakup hari awal dan akhir, serta mencari ID dan pembeli', () => {
+    const list = [
+      tx('TRX-A', { timestamp: at(2026, 12, 30, 23), customerName: 'Budi' }),
+      tx('TRX-B', { timestamp: at(2026, 12, 31, 0) }),
+      tx('TRX-C', { timestamp: at(2026, 12, 31, 23) }),
+      tx('TRX-D', { timestamp: at(2027, 1, 1, 0) }),
+    ];
+    const ids = (f) => filterTransactions(list, f).map((t) => t.id);
+    expect(ids({ from: '2026-12-31', to: '2026-12-31' })).toEqual(['TRX-B', 'TRX-C']);
+    expect(ids({ search: ' budi ' })).toEqual(['TRX-A']);
+    expect(ids({ search: 'trx-d' })).toEqual(['TRX-D']);
+    expect(ids({})).toHaveLength(4);
+  });
+
+  it('pembatalan wajib beralasan, tetap tercatat, dan hanya sekali', async () => {
+    await saveTransaction(tx('T1'));
+    await expect(voidTransaction('T1', { reason: '  ', by: 'A' })).rejects.toThrow('Alasan');
+    await voidTransaction('T1', { reason: ' salah ', by: 'A' });
+    expect((await getAllTransactions())[0]).toMatchObject({ total: 1000, voided: { reason: 'salah', by: 'A' } });
+    await expect(voidTransaction('T1', { reason: 'lagi', by: 'A' })).rejects.toThrow('sudah');
+    const { transactions } = parseBackup(JSON.stringify(await createBackup()));
+    expect(transactions[0].voided.reason).toBe('salah');
+  });
+
+  it('CSV: transaksi batal bernilai 0, tanda kutip dan rumus aman', () => {
+    const csv = buildSalesCsv([
+      tx('T2', { timestamp: at(2026, 12, 31), customerName: '=1+1', items: [{ name: 'Paku 2" ; besar', variantName: null, price: '500', qty: 3 }] }),
+      tx('T1', { timestamp: at(2026, 12, 30), voided: { at: 1, by: 'A', reason: 'salah' } }),
+    ]);
+    const lines = csv.split('\r\n');
+    expect(csv.startsWith('\uFEFF"ID Transaksi";')).toBe(true);
+    expect(lines[1]).toBe('"T1";"2026-12-30";"12:00";"";"";"A";"";1;1000;0;"Dibatalkan";"salah"');
+    expect(lines[2]).toBe('"T2";"2026-12-31";"12:00";"";"\'=1+1";"Paku 2"" ; besar";"";3;500;1500;"Selesai";""');
   });
 });
 
