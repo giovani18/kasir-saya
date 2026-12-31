@@ -86,11 +86,6 @@ export const LoginPage = () => {
         </form>
         
         <div className="login-footer">
-          <div style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', marginBottom: '12px', padding: '8px 12px', background: 'rgba(0,0,0,0.03)', borderRadius: '6px', lineHeight: '1.5' }}>
-            <span style={{ fontWeight: 600, display: 'block', marginBottom: '2px' }}>Akun Bawaan Sistem:</span>
-            <span>Admin: <code>admin</code> / <code>admin123</code></span><br />
-            <span>Kasir: <code>kasir</code> / <code>kasir123</code></span>
-          </div>
           <p>Butuh bantuan? Hubungi Administrator</p>
         </div>
       </div>

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../stores/AppContext';
 import { Search, Plus, Edit2, Trash2, X, AlertTriangle, UserCheck, Shield } from 'lucide-react';
 import { getAllUsers, createUser, saveUser, deleteUser } from '../utils/db';
+import { getPasswordError } from '../utils/password';
+import { useEscape } from '../utils/useEscape';
 import './UsersPage.css';
 
 export const UsersPage = () => {
@@ -12,6 +14,8 @@ export const UsersPage = () => {
   const [editingUser, setEditingUser] = useState(null);
   
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+
+  useEscape(showDeleteConfirm ? () => setShowDeleteConfirm(null) : null);
 
   const fetchUsers = async () => {
     try {
@@ -163,8 +167,9 @@ export const UsersPage = () => {
 };
 
 const UserModal = ({ user, onClose, onSave, existingUsers }) => {
-  const [formData, setFormData] = useState(user ? { ...user, password: user.password || '' } : { username: '', name: '', password: '', role: 'kasir' });
+  const [formData, setFormData] = useState(user ? { ...user, password: '' } : { username: '', name: '', password: '', role: 'kasir' });
   const [error, setError] = useState('');
+  useEscape(onClose);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -187,8 +192,9 @@ const UserModal = ({ user, onClose, onSave, existingUsers }) => {
       setError('Harus ada minimal satu admin. Tambahkan admin lain terlebih dahulu.');
       return;
     }
-    if (formData.password.length < 3) {
-      setError('Password minimal 3 karakter');
+    const passwordError = user && !formData.password ? null : getPasswordError(formData.password);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
     onSave(formData);
@@ -218,8 +224,8 @@ const UserModal = ({ user, onClose, onSave, existingUsers }) => {
             </div>
             
             <div>
-              <label className="form-label">Password</label>
-              <input type="text" name="password" className="form-input" value={formData.password} onChange={handleChange} placeholder="Masukkan password" required />
+              <label className="form-label">{user ? 'Password Baru' : 'Password'}</label>
+              <input type="password" name="password" autoComplete="new-password" className="form-input" value={formData.password} onChange={handleChange} placeholder={user ? 'Kosongkan jika tidak diubah' : 'Minimal 6 karakter'} required={!user} />
             </div>
 
             <div>

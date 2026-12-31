@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Plus } from 'lucide-react';
 import { useApp } from '../../stores/AppContext';
+import { useEscape } from '../../utils/useEscape';
 
 // Format angka ke format Rupiah dengan titik ribuan (display only)
 const formatDisplayRupiah = (val) => {
@@ -11,6 +12,7 @@ const formatDisplayRupiah = (val) => {
 
 export const CustomItemModal = ({ onClose }) => {
   const { addCustomItemToCart } = useApp();
+  useEscape(onClose);
   const [name, setName] = useState('');
   const [priceDisplay, setPriceDisplay] = useState('');
   const [priceRaw, setPriceRaw] = useState('');

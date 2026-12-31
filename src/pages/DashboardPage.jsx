@@ -7,7 +7,7 @@ import './DashboardPage.css';
 export const DashboardPage = () => {
   const { products, transactions, currentUser } = useApp();
 
-  const { todayRevenue, todayTxCount, lowStockProducts, recentTxs } = useMemo(() => {
+  const { todayRevenue, todayTxCount, topProducts, recentTxs } = useMemo(() => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -16,8 +16,6 @@ export const DashboardPage = () => {
     const todayRevenue = todayTxs.reduce((sum, tx) => sum + tx.total, 0);
     const todayTxCount = todayTxs.length;
 
-    // We don't have stock management, so we just mock low stock or don't show it.
-    // I'll show top products instead
     const productSales = {};
     todayTxs.forEach(tx => {
       tx.items.forEach(item => {
@@ -33,7 +31,7 @@ export const DashboardPage = () => {
     const recentTxs = transactions.slice(0, 5);
 
     return { todayRevenue, todayTxCount, topProducts, recentTxs };
-  }, [transactions, products]);
+  }, [transactions]);
 
   return (
     <div className="dashboard-container">
@@ -105,8 +103,15 @@ export const DashboardPage = () => {
             <h3><ShoppingCart size={18} /> Terlaris Hari Ini</h3>
           </div>
           <div className="card-body">
-            {todayRevenue > 0 && todayTxCount.topProducts ? ( // check if topProducts exist
-               <div className="empty-state">No products</div>
+            {topProducts.length > 0 ? (
+              <div className="tx-list">
+                {topProducts.map(({ name, qty }) => (
+                  <div key={name} className="tx-item">
+                    <strong>{name}</strong>
+                    <span className="tx-amount">{qty} pcs</span>
+                  </div>
+                ))}
+              </div>
             ) : (
               <div className="empty-state">Belum ada penjualan hari ini</div>
             )}

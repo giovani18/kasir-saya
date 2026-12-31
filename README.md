@@ -14,7 +14,7 @@ Seluruh data produk, riwayat transaksi, dan akun pengguna disimpan dan dikelola 
 
 ## ✨ Fitur Utama
 
-- **⚡ Offline-First Architecture**: Aplikasi tetap berjalan 100% tanpa jaringan internet; data transaksi tersimpan aman di IndexedDB lokal.
+- **⚡ Offline-First Architecture**: Aplikasi tetap berjalan 100% tanpa jaringan internet; data transaksi tersimpan di IndexedDB lokal. Aplikasi harus dibuka sekali saat online melalui HTTPS (atau localhost) agar bisa dibuka offline.
 - **🛒 Manajemen Kasir & Transaksi Cepat**:
   - Pencarian produk *real-time* dan filter kategori.
   - Dukungan produk varian (misal: eceran vs dus).
@@ -32,6 +32,7 @@ Seluruh data produk, riwayat transaksi, dan akun pengguna disimpan dan dikelola 
 - **📦 Manajemen Produk (Katalog)**:
   - Tambah, edit, dan hapus produk (single item atau multi-varian).
   - Validasi harga dan kategori.
+- **💾 Cadangan Data**: Admin dapat mengunduh dan memulihkan produk serta transaksi. Data hanya tersimpan di satu perangkat, jadi buat cadangan secara rutin.
 - **👥 Manajemen Pengguna**:
   - Admin dapat menambahkan akun kasir baru serta mengatur hak akses.
 - **🎨 UI/UX Modern & Responsif**:
@@ -41,7 +42,7 @@ Seluruh data produk, riwayat transaksi, dan akun pengguna disimpan dan dikelola 
 
 ## 🔑 Akun Bawaan (Default Credentials)
 
-Saat pertama kali dibuka, sistem otomatis melakukan *seeding* akun bawaan:
+Saat pertama kali dibuka, sistem otomatis membuat akun bawaan. Password bawaan **wajib diganti** saat login pertama:
 
 | Role | Username | Password | Hak Akses |
 | :--- | :--- | :--- | :--- |
@@ -79,7 +80,9 @@ Saat pertama kali dibuka, sistem otomatis melakukan *seeding* akun bawaan:
    npm run dev
    ```
 
-4. **Buka di peramban**:
+4. **Jalankan tes**: `npm test`
+
+5. **Buka di peramban**:
    Akses `http://localhost:5173` pada browser Anda.
 
 ---

@@ -5,6 +5,7 @@ import { Search, Plus, Minus, Trash2, ShoppingBag, X } from 'lucide-react';
 import { CustomItemModal } from '../components/cashier/CustomItemModal';
 import { CheckoutModal } from '../components/cashier/CheckoutModal';
 import { DetailTransactionModal } from '../components/shared/DetailTransactionModal';
+import { useEscape } from '../utils/useEscape';
 import './CashierPage.css';
 
 export const CashierPage = () => {
@@ -15,6 +16,8 @@ export const CashierPage = () => {
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [completedTx, setCompletedTx] = useState(null);
+
+  useEscape(selectedProduct ? () => setSelectedProduct(null) : null);
 
   const filteredProducts = products.filter(p => {
     const matchCat = selectedCategory === 'Semua' || p.category === selectedCategory;
@@ -105,7 +108,7 @@ export const CashierPage = () => {
       <div className="cart-sidebar">
         <div className="cart-header">
           <h3>Keranjang</h3>
-          {cart.length > 0 && <button className="clear-btn" onClick={clearCart}><Trash2 size={16} /></button>}
+          {cart.length > 0 && <button className="clear-btn" title="Kosongkan keranjang" onClick={clearCart}><Trash2 size={20} /></button>}
         </div>
         
         <div className="cart-items">
@@ -123,9 +126,9 @@ export const CashierPage = () => {
                   <div className="item-price">{formatRupiah(item.price)}</div>
                 </div>
                 <div className="item-actions">
-                  <button onClick={() => updateCartQty(item.uniqueId, item.qty - 1)}><Minus size={14} /></button>
+                  <button onClick={() => updateCartQty(item.uniqueId, item.qty - 1)} title="Kurangi"><Minus size={18} /></button>
                   <span className="item-qty">{item.qty}</span>
-                  <button onClick={() => updateCartQty(item.uniqueId, item.qty + 1)}><Plus size={14} /></button>
+                  <button onClick={() => updateCartQty(item.uniqueId, item.qty + 1)} title="Tambah"><Plus size={18} /></button>
                 </div>
               </div>
             ))

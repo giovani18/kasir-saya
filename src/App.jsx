@@ -7,6 +7,7 @@ import { ProductPage } from './pages/ProductPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { ReportPage } from './pages/ReportPage';
 import { LoginPage } from './pages/LoginPage';
+import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { UsersPage } from './pages/UsersPage';
 import { BackupPage } from './pages/BackupPage';
@@ -35,6 +36,15 @@ const AppContent = () => {
     return (
       <>
         <LoginPage />
+        <Toast />
+      </>
+    );
+  }
+
+  if (currentUser.mustChangePassword) {
+    return (
+      <>
+        <ChangePasswordPage />
         <Toast />
       </>
     );

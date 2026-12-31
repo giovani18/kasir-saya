@@ -3,6 +3,7 @@
   display: flex;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   background-color: var(--color-bg-main);
   overflow: hidden;
 }
@@ -64,6 +65,7 @@
 }
 
 .nav-item {
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: var(--space-md);
@@ -85,6 +87,19 @@
 .nav-label { font-size: 0.95rem; transition: opacity 0.2s ease; }
 .sidebar.collapsed .nav-label { opacity: 0; pointer-events: none; }
 
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+  overflow: hidden;
+}
+.sidebar.collapsed .sidebar-user { flex-direction: column; }
+.logout-btn { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border: none; border-radius: var(--radius-md); background: transparent; color: var(--color-danger); cursor: pointer; }
+.logout-btn:hover { background: #fee2e2; }
+
 .sidebar-footer {
   padding: var(--space-sm);
   border-top: 1px solid var(--color-border);
@@ -94,6 +109,7 @@
 }
 
 .toggle-btn {
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -149,6 +165,8 @@
 }
 .modal-title { font-size: 1.15rem; font-weight: 600; }
 .modal-close {
+  min-width: 44px;
+  min-height: 44px;
   background: transparent;
   border: none;
   color: var(--color-text-secondary);
@@ -164,6 +182,7 @@
 .modal-body {
   padding: var(--space-lg);
   max-height: 70vh;
+  max-height: 70dvh;
   overflow-y: auto;
 }
 
@@ -179,6 +198,7 @@
 
 /* Reusable buttons */
 .btn {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -233,3 +253,8 @@
 .toast.toast-error .toast-icon { color: var(--color-danger); }
 .toast.toast-warning .toast-icon { color: var(--color-warning); }
 .toast.toast-info .toast-icon { color: var(--color-info); }
+
+/* Tablet tegak: notifikasi di atas agar tidak menutupi tombol Bayar */
+@media (max-width: 1024px) {
+  .toast-container { top: 16px; bottom: auto; }
+}

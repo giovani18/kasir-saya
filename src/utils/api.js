@@ -9,10 +9,11 @@ import {
   getAllTransactions, 
   saveTransaction, 
   getAllUsers, 
+  createUser, 
   saveUser, 
   deleteUser 
 } from './db';
-import { login, logout, getCurrentUser } from './auth';
+import { login, logout, restoreSession } from './auth';
 
 export const apiFetch = async (url, options = {}) => {
   const method = (options.method || 'GET').toUpperCase();
@@ -28,7 +29,7 @@ export const apiFetch = async (url, options = {}) => {
     return logout();
   }
   if (url === '/api/auth/me') {
-    return { user: getCurrentUser() };
+    return { user: await restoreSession() };
   }
 
   // 2. Products routes
@@ -51,7 +52,7 @@ export const apiFetch = async (url, options = {}) => {
   // 4. Users routes
   if (url === '/api/users') {
     if (method === 'GET') return getAllUsers();
-    if (method === 'POST') return saveUser(body);
+    if (method === 'POST') return createUser(body);
   }
   if (url.startsWith('/api/users/')) {
     const username = url.split('/api/users/')[1];

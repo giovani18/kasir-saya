@@ -8,6 +8,11 @@ const login = async (username, password) => {
   fireEvent.change(await screen.findByPlaceholderText('Masukkan username'), { target: { value: username } });
   fireEvent.change(screen.getByPlaceholderText('Masukkan password'), { target: { value: password } });
   fireEvent.click(screen.getByText('Masuk ke Sistem'));
+  await screen.findByText('Ganti Password');
+  expect(screen.queryByRole('navigation')).toBeNull();
+  fireEvent.change(screen.getByLabelText(/Password baru \(/), { target: { value: 'aman-sekali' } });
+  fireEvent.change(screen.getByLabelText(/Ulangi/), { target: { value: 'aman-sekali' } });
+  fireEvent.click(screen.getByText('Simpan Password'));
   await screen.findByTitle('Keluar');
 };
 const nav = (label) => fireEvent.click(within(screen.getByRole('navigation')).getByText(label));
@@ -39,8 +44,36 @@ it('keranjang kosong setelah logout', async () => {
   fireEvent.click(await screen.findByText('Indomie Goreng'));
   expect(screen.queryByText('Belum ada barang')).toBeNull();
   fireEvent.click(screen.getByTitle('Keluar'));
-  await login('kasir', 'kasir123');
+  expect(localStorage.getItem('kios_cart')).toBeNull();
+  await login('admin', 'admin123');
+  nav('Kasir');
   expect(await screen.findByText('Belum ada barang')).toBeTruthy();
+});
+
+it('keranjang tetap ada setelah aplikasi dimuat ulang', async () => {
+  const { unmount } = render(<App />);
+  await login('kasir', 'kasir123');
+  fireEvent.click(await screen.findByText('Indomie Goreng'));
+  unmount();
+  render(<App />);
+  await screen.findByTitle('Keluar');
+  expect(screen.queryByText('Belum ada barang')).toBeNull();
+});
+
+it('Esc menutup modal dan dashboard menampilkan produk terlaris', async () => {
+  render(<App />);
+  await login('admin', 'admin123');
+  nav('Kasir');
+  fireEvent.click(await screen.findByText('Indomie Goreng'));
+  fireEvent.click(screen.getByText(/Bayar Sekarang/));
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByText('Uang Pas')).toBeNull();
+  fireEvent.click(screen.getByText(/Bayar Sekarang/));
+  fireEvent.click(screen.getByText('Uang Pas'));
+  fireEvent.click(screen.getByText('Bayar'));
+  await screen.findByText('Detail Transaksi');
+  nav('Dashboard');
+  expect(screen.getByText('1 pcs')).toBeTruthy();
 });
 
 it('batal edit varian tidak mengubah harga', async () => {

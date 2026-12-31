@@ -9,7 +9,7 @@
 .category-badge { background: var(--color-primary-bg); color: var(--color-primary-dark); padding: 4px 8px; border-radius: var(--radius-md); font-size: 0.8rem; font-weight: 500; }
 .action-buttons { display: flex; gap: 8px; justify-content: flex-end; }
 /* Fix 4: Icon buttons styled distinctly */
-.icon-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md); border: none; cursor: pointer; transition: all 0.2s; }
+.icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md); border: none; cursor: pointer; transition: all 0.2s; }
 .edit-btn { background: #e0f2fe; color: #0284c7; }
 .edit-btn:hover { background: #bae6fd; color: #0369a1; }
 .delete-btn { background: #fee2e2; color: #ef4444; }

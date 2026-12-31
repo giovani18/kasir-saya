@@ -3,6 +3,7 @@ import { useApp } from '../stores/AppContext';
 import { formatRupiah } from '../utils/format';
 import { getProductError, normalizeProduct } from '../utils/records';
 import { Search, Plus, Edit2, Trash2, X, AlertTriangle } from 'lucide-react';
+import { useEscape } from '../utils/useEscape';
 import './ProductPage.css';
 
 export const ProductPage = () => {
@@ -14,6 +15,8 @@ export const ProductPage = () => {
   
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
   const [showDeleteSuccess, setShowDeleteSuccess] = useState(false);
+
+  useEscape(showDeleteConfirm ? () => setShowDeleteConfirm(null) : null);
 
   const filteredProducts = products.filter(p => {
     const matchCat = selectedCategory === 'Semua' || p.category === selectedCategory;
@@ -149,6 +152,7 @@ const ProductModal = ({ product, onClose, onSave }) => {
     variants: product?.variants?.length ? product.variants : [{ name: '', price: '' }],
   });
   const [error, setError] = useState('');
+  useEscape(onClose);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

@@ -7,8 +7,12 @@ import {
   getAllTransactions, 
   saveTransaction as dbSaveTransaction 
 } from '../utils/db';
-import { checkBackendSession } from '../utils/auth';
+import { restoreSession } from '../utils/auth';
+import { loadCart, saveCart } from '../utils/cartStorage';
 import { generateTransactionId } from '../utils/format';
+
+// Di bawah lebar ini sidebar diciutkan agar daftar produk cukup lega di tablet
+const WIDE_SCREEN = 1200;
 
 const AppContext = createContext();
 
@@ -24,7 +28,7 @@ export const AppProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
   const checkoutInProgress = useRef(false);
   const [activeTab, setActiveTab] = useState('cashier');
-  const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [sidebarExpanded, setSidebarExpanded] = useState(() => window.innerWidth >= WIDE_SCREEN);
   const [toast, setToast] = useState(null);
   const [loading, setLoading] = useState(true);
   
@@ -38,9 +42,10 @@ export const AppProvider = ({ children }) => {
         await seedDatabase();
         // Minta browser tidak menghapus data kasir saat penyimpanan perangkat menipis
         navigator.storage?.persist?.().catch(() => {});
-        const session = await checkBackendSession();
+        const session = await restoreSession();
         if (session) {
           setCurrentUser(session);
+          setCart(loadCart(session.username));
           if (session.role === 'admin') {
             setActiveTab('dashboard');
           } else {
@@ -68,6 +73,19 @@ export const AppProvider = ({ children }) => {
       setCart([]);
     }
   }, [currentUser]);
+
+  // Simpan keranjang agar tidak hilang saat halaman dimuat ulang
+  useEffect(() => {
+    if (currentUser) saveCart(currentUser.username, cart);
+  }, [cart, currentUser]);
+
+  // Sesuaikan sidebar saat tablet diputar
+  useEffect(() => {
+    const query = window.matchMedia?.(`(min-width: ${WIDE_SCREEN}px)`);
+    const handler = (e) => setSidebarExpanded(e.matches);
+    query?.addEventListener('change', handler);
+    return () => query?.removeEventListener('change', handler);
+  }, []);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
@@ -121,7 +139,7 @@ export const AppProvider = ({ children }) => {
       const isMulti = product.type === 'multi';
       const variantName = isMulti && variant ? variant.name : null;
       const price = isMulti && variant ? variant.price : product.price;
-      const uniqueId = isMulti ? `${product.id}-${variantName}` : `${product.id}-single`;
+      const uniqueId = isMulti ? `${product.id}-${variantName}-${price}` : `${product.id}-single`;
       const idx = prevCart.findIndex(i => i.uniqueId === uniqueId);
       if (idx > -1) {
         setTimeout(() => showToast(`Qty ${product.name} ditambah`), 0);

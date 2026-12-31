@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it, vi } from 'vitest';
-import { createUser, deleteUser, getAllProducts, getAllTransactions, getAllUsers, saveProduct, saveTransaction, seedDatabase } from '../src/utils/db';
-import { login } from '../src/utils/auth';
+import { createUser, deleteProduct, deleteUser, getAllProducts, getAllTransactions, getAllUsers, initDB, saveProduct, saveTransaction, saveUser, seedDatabase } from '../src/utils/db';
+import { changeOwnPassword, login, restoreSession } from '../src/utils/auth';
 import { createBackup, parseBackup, restoreBackup } from '../src/utils/backup';
 import { printReceipt } from '../src/utils/print';
 
@@ -22,14 +22,64 @@ describe('pengguna', () => {
   });
 });
 
+describe('password dan sesi', () => {
+  it('password teks biasa dari versi lama diubah menjadi hash dan tetap bisa dipakai', async () => {
+    const db = await initDB();
+    await db.put('users', { username: 'ibu', name: 'Ibu', role: 'admin', password: 'rahasia' });
+    await db.put('users', { username: 'kasir', name: 'K', role: 'kasir', password: 'kasir123' });
+    await seedDatabase();
+    const users = await db.getAll('users');
+    expect(users).toHaveLength(2);
+    expect(JSON.stringify(users)).not.toMatch(/rahasia|kasir123/);
+    expect(await login('ibu', 'rahasia')).toMatchObject({ success: true, user: { mustChangePassword: false } });
+    expect(await login('kasir', 'kasir123')).toMatchObject({ success: true, user: { mustChangePassword: true } });
+  });
+
+  it('password lama tidak berlaku setelah diganti', async () => {
+    await seedDatabase();
+    expect((await changeOwnPassword('admin', 'baru-aman')).mustChangePassword).toBe(false);
+    expect((await login('admin', 'admin123')).success).toBe(false);
+    expect((await login('admin', 'baru-aman')).success).toBe(true);
+  });
+
+  it('sesi palsu ditolak dan role dibaca dari database', async () => {
+    await login('kasir', 'kasir123');
+    const session = JSON.parse(localStorage.getItem('kios_session'));
+    localStorage.setItem('kios_session', JSON.stringify({ ...session, role: 'admin' }));
+    expect((await restoreSession()).role).toBe('kasir');
+    localStorage.setItem('kios_session', JSON.stringify({ ...session, username: 'admin' }));
+    expect(await restoreSession()).toBeNull();
+  });
+
+  it('ubah nama tanpa password tidak mengganti password', async () => {
+    await seedDatabase();
+    await saveUser({ username: 'kasir', name: 'Nama Baru', role: 'kasir', password: '' });
+    expect(await login('kasir', 'kasir123')).toMatchObject({ success: true, user: { name: 'Nama Baru' } });
+  });
+});
+
 describe('produk', () => {
+  it('contoh produk tidak muncul lagi setelah semua dihapus, dan tidak dobel', async () => {
+    await Promise.all([seedDatabase(), seedDatabase()]);
+    const products = await getAllProducts();
+    expect(products).toHaveLength(10);
+    for (const p of products) await deleteProduct(p.id);
+    await seedDatabase();
+    expect(await getAllProducts()).toHaveLength(0);
+  });
+
+  it('menolak nama varian yang sama', async () => {
+    const variants = [{ name: 'Dus', price: 1 }, { name: ' dus ', price: 2 }];
+    await expect(saveProduct({ name: 'A', type: 'multi', variants })).rejects.toThrow('sama');
+  });
+
   it.each([-5000, 0, '', 'abc', 10.5])('menolak harga %s', async (price) => {
     await expect(saveProduct({ name: 'A', type: 'single', price })).rejects.toThrow('Harga');
   });
 
   it('menyimpan harga sebagai angka', async () => {
     await saveProduct({ name: 'A', type: 'single', price: '5000', variants: [{ name: '', price: '' }] });
-    expect(await getAllProducts()).toMatchObject([{ price: 5000 }]);
+    expect((await getAllProducts()).find((p) => p.name === 'A').price).toBe(5000);
   });
 });
 
@@ -42,6 +92,7 @@ describe('transaksi lama', () => {
 
 describe('cadangan', () => {
   it('memulihkan produk dan transaksi ke perangkat baru, tanpa password', async () => {
+    for (const p of await getAllProducts()) await deleteProduct(p.id);
     await saveProduct({ name: 'Asli', type: 'multi', variants: [{ name: 'Dus', price: 9000 }] });
     await saveTransaction(tx('T1'));
     const text = JSON.stringify(await createBackup());

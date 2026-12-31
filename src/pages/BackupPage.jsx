@@ -3,6 +3,7 @@ import { AlertTriangle, Download, Upload } from 'lucide-react';
 import { useApp } from '../stores/AppContext';
 import { downloadBackup, getLastBackupTime, parseBackup, restoreBackup } from '../utils/backup';
 import { formatDate } from '../utils/format';
+import { useEscape } from '../utils/useEscape';
 import './BackupPage.css';
 
 export const BackupPage = () => {
@@ -11,6 +12,7 @@ export const BackupPage = () => {
   const [pending, setPending] = useState(null);
   const [busy, setBusy] = useState(false);
   const fileInput = useRef(null);
+  useEscape(pending && !busy ? () => setPending(null) : null);
 
   const handleDownload = async () => {
     try {

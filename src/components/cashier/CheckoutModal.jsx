@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { useApp } from '../../stores/AppContext';
 import { formatRupiah } from '../../utils/format';
+import { useEscape } from '../../utils/useEscape';
 
 export const CheckoutModal = ({ onClose, onSuccess }) => {
   const { totalCart, checkout } = useApp();
+  useEscape(onClose);
   const [customerName, setCustomerName] = useState('');
   const [paymentRaw, setPaymentRaw] = useState('');
   const [paymentDisplay, setPaymentDisplay] = useState('');

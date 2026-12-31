@@ -23,6 +23,8 @@ export const getProductError = (product) => {
   if (product.variants.length === 0) return 'Produk harus memiliki minimal satu varian';
   if (product.variants.some((v) => !v.name)) return 'Nama varian wajib diisi';
   if (product.variants.some((v) => !isValidPrice(v.price))) return 'Harga varian harus berupa angka bulat lebih dari 0';
+  const names = product.variants.map((v) => v.name.toLowerCase());
+  if (new Set(names).size !== names.length) return 'Nama varian tidak boleh sama';
   return null;
 };
 

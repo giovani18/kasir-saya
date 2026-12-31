@@ -1,11 +1,13 @@
 import React, { useRef } from 'react';
 import { X, Printer, Download } from 'lucide-react';
 import { formatRupiah, formatDate } from '../../utils/format';
+import { useEscape } from '../../utils/useEscape';
 import { printReceipt } from '../../utils/print';
 import html2canvas from 'html2canvas';
 
 export const DetailTransactionModal = ({ transaction, onClose }) => {
   const receiptRef = useRef();
+  useEscape(onClose);
 
   const handleDownloadPNG = async () => {
     if (!receiptRef.current) return;

@@ -29,6 +29,8 @@ function addMonths(d, n) {
   return x;
 }
 
+const short = (n) => n.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+
 const FILTER_OPTIONS = [
   { value: 'hari_ini', label: 'Hari Ini' },
   { value: '7hari', label: 'Mingguan (7 Hari)' },
@@ -183,8 +185,8 @@ export const ReportPage = () => {
     const labels = [];
     for (let i = steps; i >= 0; i--) {
       const val = (maxChartVal / steps) * i;
-      if (val >= 1_000_000) labels.push(`${(val / 1_000_000).toFixed(0)}JT`);
-      else if (val >= 1_000) labels.push(`${(val / 1_000).toFixed(0)}RB`);
+      if (val >= 1_000_000) labels.push(`${short(val / 1_000_000)}JT`);
+      else if (val >= 1_000) labels.push(`${short(val / 1_000)}RB`);
       else labels.push(`${val.toFixed(0)}`);
     }
     return labels;
@@ -228,8 +230,6 @@ export const ReportPage = () => {
 
   /* ── tooltip formatter ── */
   const fmt = (v) => {
-    if (v >= 1_000_000) return `Rp ${(v / 1_000_000).toFixed(1)}jt`;
-    if (v >= 1_000) return `Rp ${(v / 1_000).toFixed(0)}rb`;
     return formatRupiah(v);
   };
 
@@ -363,12 +363,10 @@ export const ReportPage = () => {
                   </span>
                   <div className="rp-top5-info">
                     <span className="rp-top5-name">{item.name}</span>
-                    <span className="rp-top5-qty">{item.qty} porsi</span>
+                    <span className="rp-top5-qty">{item.qty} pcs</span>
                   </div>
                   <span className="rp-top5-total">
-                    Rp {item.total >= 1000
-                      ? `${(item.total / 1000).toFixed(0)}k`
-                      : item.total}
+                    {formatRupiah(item.total)}
                   </span>
                 </li>
               ))}

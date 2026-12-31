@@ -37,7 +37,7 @@ export const Sidebar = () => {
         ))}
       </nav>
       
-      <div style={{ padding: 'var(--space-sm)', borderTop: '1px solid var(--color-border)', backgroundColor: 'var(--color-bg-elevated)', display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', overflow: 'hidden' }}>
+      <div className="sidebar-user">
         <div style={{ flexShrink: 0, width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'var(--color-primary-bg)', color: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <User size={18} />
         </div>
@@ -45,13 +45,13 @@ export const Sidebar = () => {
           <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{currentUser?.name || 'Kasir'}</span>
           <span style={{ fontSize: '0.7rem', color: 'var(--color-text-secondary)', textTransform: 'capitalize' }}>{currentUser?.role || 'User'}</span>
         </div>
-        <button onClick={handleLogout} title="Keluar" style={{ display: sidebarExpanded ? 'flex' : 'none', background: 'transparent', border: 'none', color: 'var(--color-danger)', cursor: 'pointer', padding: '4px' }}>
-          <LogOut size={16} />
+        <button className="logout-btn" onClick={handleLogout} title="Keluar">
+          <LogOut size={20} />
         </button>
       </div>
 
       <div className="sidebar-footer">
-        <button className="toggle-btn" onClick={() => setSidebarExpanded(!sidebarExpanded)}>
+        <button className="toggle-btn" title={sidebarExpanded ? 'Ciutkan menu' : 'Lebarkan menu'} onClick={() => setSidebarExpanded(!sidebarExpanded)}>
           {sidebarExpanded ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
         </button>
       </div>
